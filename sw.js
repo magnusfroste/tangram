@@ -1,5 +1,5 @@
 /* Tangram – works offline after the first visit. */
-const CACHE = 'varlden-tangram-v1';
+const CACHE = 'varlden-tangram-v2';
 const ASSETS = [
   './', 'index.html', 'style.css', 'ursprung.js', 'figurer.js', 'app.js', 'kotten.js', 'kotten/hej-utan.svg',
   'sma-ljud.js', 'larare.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'
