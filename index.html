@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tangram – sju bitar, många figurer</title>
+<meta name="description" content="Tangram (qīqiǎobǎn 七巧板) är ett läggpussel från Kina: sju bitar ur en kvadrat blir en katt, en båt eller en raket. Dra, vrid och vänd bitarna – 23 figurer, alla 13 konvexa former, tips från Kotten. Geometri för fk–9, fungerar offline.">
+<meta name="theme-color" content="#c4532d">
+<meta name="skolappar:version" content="1">
+<meta name="skolappar:updated" content="2026-12-08">
+<link rel="canonical" href="https://tangram.skolappar.org/">
+<meta property="og:title" content="Tangram – sju bitar, många figurer">
+<meta property="og:description" content="Ett läggpussel från Kina. Sju bitar ur en kvadrat blir en katt, en båt eller en raket – och alla 13 konvexa former.">
+<meta property="og:url" content="https://tangram.skolappar.org/">
+<meta property="og:image" content="https://tangram.skolappar.org/delningsbild.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sv_SE">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  :root { --accent: #c4532d; }
+  #spel.aktiv { height: 100vh; height: 100dvh; }
+  #spel .plan { align-self: stretch; }
+  #plan { position: relative; min-height: 340px; }
+  .bord { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; -webkit-user-select: none; user-select: none; }
+  .bord .duk { fill: #f9efd9; stroke: #e2d3b1; stroke-width: .04; }
+  .bord .skiljelinje { stroke: #e2d3b1; stroke-width: .04; stroke-dasharray: .15 .12; }
+  .bord .silhuett polygon { fill: #5d4c3c; stroke: #5d4c3c; stroke-width: .03; stroke-linejoin: round; }
+  .bord .silhuett.klar polygon { fill: #3f8f6b; stroke: #3f8f6b; }
+  .bord .linjer polygon { fill: none; stroke: #a8927a; stroke-width: .035; stroke-linejoin: round; }
+  .bord .tipsyta { fill: rgba(127, 214, 168, .65); stroke: #fff; stroke-width: .07; stroke-dasharray: .18 .1; pointer-events: none; }
+  .bord .bit { stroke: rgba(40, 28, 16, .55); stroke-width: .035; stroke-linejoin: round; cursor: grab; }
+  .bord .bit.vald { stroke: #fff; stroke-width: .08; filter: drop-shadow(0 .06px .1px rgba(0, 0, 0, .35)); }
+  .bord .bit.last { cursor: default; opacity: .92; }
+  .bord .bit:focus { outline: none; stroke: #fff; stroke-width: .08; }
+  .figurnamn { position: absolute; left: 10px; top: 6px; font-weight: 800; color: var(--muted); pointer-events: none; }
+  .figurer { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+  .figurknapp { border: 0; background: var(--card); border-radius: 16px; padding: 8px 6px; cursor: pointer;
+    box-shadow: 0 3px 0 rgba(63, 54, 40, .14); display: flex; flex-direction: column; align-items: center; gap: 4px; font: inherit; font-weight: 700; color: var(--ink); min-height: 96px; }
+  .figurknapp svg { width: 64px; height: 64px; }
+  .figurknapp svg polygon { fill: #5d4c3c; stroke: #5d4c3c; stroke-width: .04; }
+  .figurknapp.lost svg polygon { fill: #3f8f6b; stroke: #3f8f6b; }
+  .figurknapp span { font-size: 14px; line-height: 1.2; text-align: center; }
+</style>
+</head>
+<body>
+<section id="meny" class="skarm aktiv">
+  <header class="topp">
+    <h1>Tangram</h1>
+    <p class="under">Sju bitar – många figurer</p>
+  </header>
+  <div class="kotte-rad">
+    <canvas class="kotte" id="menyKotte" width="84" height="84" aria-hidden="true"></canvas>
+    <p class="prat">Hej! Sju bitar ur en kvadrat kan bli en katt, en båt eller en raket. Kan du lägga dem?</p>
+  </div>
+  <nav class="val">
+    <button class="knapp stor" id="larDig">Lär dig</button>
+    <p class="rubrik-liten">Visa linjerna i figuren?</p>
+    <div class="niva" id="linjeval">
+      <button class="knapp vald" data-v="med">Med linjer (lättare)</button>
+      <button class="knapp" data-v="utan">Utan linjer (klurigt)</button>
+    </div>
+    <button class="knapp stor" id="spela">Spela</button>
+  </nav>
+  <section class="kort">
+    <h2>Välj en figur</h2>
+    <p class="muted" style="margin-top:0">Tio bilder och alla 13 former utan inåtböjda hörn. Gröna figurer har du lagt.</p>
+    <div class="figurer" id="figurer"></div>
+  </section>
+  <section class="kort" id="ursprung"></section>
+  <details class="vuxen">
+    <summary>För dig som är vuxen</summary>
+    <p><b>Vad är spelet?</b> Tangram (<i>qīqiǎobǎn</i>, 七巧板) är ett läggpussel: sju bitar som tillsammans är en
+    kvadrat – fem trianglar, en kvadrat och en parallellogram. Alla sju ska användas, utan att överlappa, för att fylla
+    en figur. Barnet drar bitarna, trycker för att vrida dem och vänder parallellogrammen.</p>
+    <p><b>Var kommer det ifrån?</b> Kina, där de äldsta säkra lådorna är från 1802 och den första boken från 1813.
+    Berättelsen om att tangram är 4 000 år gammalt hittades på 1903 – ett bra exempel att prata källkritik om.</p>
+    <p>Det är ett pussel, så Kotten spelar inte emot: frågetecknet ger tips. Inga konton, ingen reklam, inget lämnar
+    enheten. <a href="larare.html">Lärarsidan: regler, Lgr22 och källor</a></p>
+  </details>
+  <p class="fot">Version 1 · uppdaterad 2026-12-08 · <a href="larare.html">För lärare</a></p>
+</section>
+
+<section id="spel" class="skarm">
+  <div class="spelrad">
+    <button class="knapp ikon" id="hem" aria-label="Till menyn">⌂</button>
+    <div class="titel" id="titel">Tangram</div>
+    <button class="knapp ikon" id="tipsKnapp" aria-label="Tips från Kotten">?</button>
+  </div>
+  <div class="besked">
+    <canvas class="kotte" id="spelKotte" width="60" height="60" aria-hidden="true"></canvas>
+    <p class="prat" id="prat" aria-live="polite"></p>
+  </div>
+  <div class="plan" id="plan">
+    <svg class="bord" id="bord" role="group" aria-label="Bordet med figuren och bitarna"></svg>
+    <div class="figurnamn" id="figurnamn"></div>
+  </div>
+  <div class="verktyg">
+    <button class="knapp liten" id="vridKnapp">Vrid ↻</button>
+    <button class="knapp liten" id="vandKnapp">Vänd ⇋</button>
+    <button class="knapp liten" id="omstart">Börja om</button>
+    <button class="knapp liten stor dold" id="nasta">Nästa</button>
+  </div>
+</section>
+
+<script src="kotten.js"></script>
+<script src="sma-ljud.js"></script>
+<script src="ursprung.js"></script>
+<script src="figurer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

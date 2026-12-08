@@ -1,0 +1,16 @@
+{
+  "name": "Tangram",
+  "short_name": "Tangram",
+  "description": "Ett läggpussel från Kina: sju bitar ur en kvadrat blir en katt, en båt eller en raket.",
+  "lang": "sv",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4e7c9",
+  "theme_color": "#c4532d",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
